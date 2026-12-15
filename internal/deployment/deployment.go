@@ -96,8 +96,10 @@ func (d *deployment) SetMasterDeploymentAsDesired(nfdInstance *nfdv1.NodeFeature
 						ReadinessProbe: getReadinessProbe(),
 						StartupProbe:   getStartupProbe(),
 						Ports:          getPorts(),
+						VolumeMounts:   getMasterVolumeMounts(),
 					},
 				},
+				Volumes: getMasterVolumes(),
 			},
 		},
 	}
@@ -356,5 +358,33 @@ func getRequests() corev1.ResourceList {
 	return corev1.ResourceList{
 		corev1.ResourceCPU:    resource.MustParse("100m"),
 		corev1.ResourceMemory: resource.MustParse("128Mi"),
+	}
+}
+
+func getMasterVolumeMounts() []corev1.VolumeMount {
+	return []corev1.VolumeMount{
+		{
+			Name:      "nfd-master-config",
+			MountPath: "/etc/kubernetes/node-feature-discovery",
+		},
+	}
+}
+
+func getMasterVolumes() []corev1.Volume {
+	return []corev1.Volume{
+		{
+			Name: "nfd-master-config",
+			VolumeSource: corev1.VolumeSource{
+				ConfigMap: &corev1.ConfigMapVolumeSource{
+					LocalObjectReference: corev1.LocalObjectReference{Name: "nfd-master"},
+					Items: []corev1.KeyToPath{
+						{
+							Key:  "nfd-master-conf",
+							Path: "nfd-master.conf",
+						},
+					},
+				},
+			},
+		},
 	}
 }
