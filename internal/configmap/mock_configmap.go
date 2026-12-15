@@ -56,6 +56,20 @@ func (mr *MockConfigMapAPIMockRecorder) DeleteConfigMap(ctx, namespace, name any
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteConfigMap", reflect.TypeOf((*MockConfigMapAPI)(nil).DeleteConfigMap), ctx, namespace, name)
 }
 
+// SetMasterConfigMapAsDesired mocks base method.
+func (m *MockConfigMapAPI) SetMasterConfigMapAsDesired(ctx context.Context, nfdInstance *v1.NodeFeatureDiscovery, masterCM *v10.ConfigMap) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetMasterConfigMapAsDesired", ctx, nfdInstance, masterCM)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetMasterConfigMapAsDesired indicates an expected call of SetMasterConfigMapAsDesired.
+func (mr *MockConfigMapAPIMockRecorder) SetMasterConfigMapAsDesired(ctx, nfdInstance, masterCM any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetMasterConfigMapAsDesired", reflect.TypeOf((*MockConfigMapAPI)(nil).SetMasterConfigMapAsDesired), ctx, nfdInstance, masterCM)
+}
+
 // SetWorkerConfigMapAsDesired mocks base method.
 func (m *MockConfigMapAPI) SetWorkerConfigMapAsDesired(ctx context.Context, nfdInstance *v1.NodeFeatureDiscovery, workerCM *v10.ConfigMap) error {
 	m.ctrl.T.Helper()
