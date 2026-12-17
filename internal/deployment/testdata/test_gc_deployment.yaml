@@ -31,6 +31,7 @@ spec:
         gc-label: gc-label
       containers:
         - name: nfd-gc
+          terminationMessagePolicy: FallbackToLogsOnError
           env:
           - name: NODE_NAME
             valueFrom:

@@ -23,6 +23,7 @@ spec:
       serviceAccountName: nfd-topology-updater
       containers:
         - name: nfd-topology-updater
+          terminationMessagePolicy: FallbackToLogsOnError
           env:
           - name: NODE_NAME
             valueFrom:

@@ -27,6 +27,7 @@ spec:
       serviceAccountName: nfd-manager
       containers:
         - name: manager
+          terminationMessagePolicy: FallbackToLogsOnError
           securityContext:
             readOnlyRootFilesystem: true
             runAsNonRoot: true

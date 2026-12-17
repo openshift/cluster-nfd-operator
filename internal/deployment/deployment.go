@@ -79,9 +79,10 @@ func (d *deployment) SetMasterDeploymentAsDesired(nfdInstance *nfdv1.NodeFeature
 				Affinity:           getPodsAffinity(),
 				Containers: []corev1.Container{
 					{
-						Name:            "nfd-master",
-						Image:           operandImage,
-						ImagePullPolicy: getImagePullPolicy(nfdInstance),
+						Name:                     "nfd-master",
+						TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+						Image:                    operandImage,
+						ImagePullPolicy:          getImagePullPolicy(nfdInstance),
 						Command: []string{
 							"nfd-master",
 						},
@@ -123,9 +124,10 @@ func (d *deployment) SetGCDeploymentAsDesired(nfdInstance *nfdv1.NodeFeatureDisc
 				RestartPolicy:      corev1.RestartPolicyAlways,
 				Containers: []corev1.Container{
 					{
-						Name:            "nfd-gc",
-						Image:           operandImage,
-						ImagePullPolicy: getImagePullPolicy(nfdInstance),
+						Name:                     "nfd-gc",
+						TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+						Image:                    operandImage,
+						ImagePullPolicy:          getImagePullPolicy(nfdInstance),
 						Command: []string{
 							"nfd-gc",
 						},
