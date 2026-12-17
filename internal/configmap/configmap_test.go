@@ -33,7 +33,51 @@ import (
 	"sigs.k8s.io/yaml"
 )
 
-var _ = Describe("SetWorkerDaemonsetAsDesired", func() {
+var _ = Describe("SetMasterConfigMapAsDesired", func() {
+	var (
+		configmapAPI ConfigMapAPI
+	)
+
+	BeforeEach(func() {
+		configmapAPI = NewConfigMapAPI(nil, scheme)
+	})
+
+	ctx := context.Background()
+
+	It("master config populated with correct values", func() {
+		discoveryYAML, err := os.ReadFile("testdata/nfd.kubernetes.io_v1_nodefeaturediscovery.yaml")
+		Expect(err).To(BeNil())
+		discoveryJSON, err := yaml.YAMLToJSON(discoveryYAML)
+		Expect(err).To(BeNil())
+		actualNfdCR := nfdv1.NodeFeatureDiscovery{}
+		err = yaml.Unmarshal(discoveryJSON, &actualNfdCR)
+		Expect(err).To(BeNil())
+
+		actualMasterCM := corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "nfd-master",
+				Namespace: "test-namespace",
+			},
+			TypeMeta: metav1.TypeMeta{
+				Kind:       "ConfigMap",
+				APIVersion: "v1",
+			},
+		}
+
+		err = configmapAPI.SetMasterConfigMapAsDesired(ctx, &actualNfdCR, &actualMasterCM)
+		Expect(err).To(BeNil())
+		expectedYAMLFile, err := os.ReadFile("testdata/test_master_configmap.yaml")
+		Expect(err).To(BeNil())
+		expectedJSON, err := yaml.YAMLToJSON(expectedYAMLFile)
+		Expect(err).To(BeNil())
+		expectedMasterCM := corev1.ConfigMap{}
+		err = yaml.Unmarshal(expectedJSON, &expectedMasterCM)
+		Expect(err).To(BeNil())
+		Expect(&expectedMasterCM).To(BeComparableTo(&actualMasterCM))
+	})
+})
+
+var _ = Describe("SetWorkerConfigMapAsDesired", func() {
 	var (
 		configmapAPI ConfigMapAPI
 	)
