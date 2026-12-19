@@ -64,6 +64,7 @@ spec:
         image: test-image
         imagePullPolicy: Always
         name: nfd-worker
+        terminationMessagePolicy: FallbackToLogsOnError
         resources:
             limits:
               cpu: 200m

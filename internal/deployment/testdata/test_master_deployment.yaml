@@ -48,6 +48,7 @@ spec:
             weight: 1  
       containers:
         - name: nfd-master
+          terminationMessagePolicy: FallbackToLogsOnError
           env:
           - name: NODE_NAME
             valueFrom:

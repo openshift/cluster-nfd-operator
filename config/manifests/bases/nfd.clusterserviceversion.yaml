@@ -708,6 +708,7 @@ spec:
                   initialDelaySeconds: 15
                   periodSeconds: 20
                 name: manager
+                terminationMessagePolicy: FallbackToLogsOnError
                 ports:
                 - containerPort: 8443
                   name: https
