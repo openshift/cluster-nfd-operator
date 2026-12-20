@@ -96,6 +96,7 @@ rules:
   - delete
   - get
   - list
+  - manage-nfd-nodefeaturerules
   - patch
   - update
   - watch
@@ -311,3 +312,14 @@ rules:
   - patch
   - update
   - watch
+- apiGroups:
+  - admissionregistration.k8s.io
+  resourceNames:
+  - nfd-nodefeaturerule-access
+  resources:
+  - validatingadmissionpolicies
+  - validatingadmissionpolicybindings
+  verbs:
+  - create
+  - get
+  - patch

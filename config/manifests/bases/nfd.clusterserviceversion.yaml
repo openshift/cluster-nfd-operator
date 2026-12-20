@@ -524,6 +524,7 @@ spec:
           - delete
           - get
           - list
+          - manage-nfd-nodefeaturerules
           - patch
           - update
           - watch
@@ -747,6 +748,17 @@ spec:
           - subjectaccessreviews
           verbs:
           - create
+        - apiGroups:
+          - admissionregistration.k8s.io
+          resourceNames:
+          - nfd-nodefeaturerule-access
+          resources:
+          - validatingadmissionpolicies
+          - validatingadmissionpolicybindings
+          verbs:
+          - create
+          - get
+          - patch
         serviceAccountName: nfd-operator
       deployments:
       - name: nfd-controller-manager
