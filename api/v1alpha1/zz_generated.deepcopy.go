@@ -54,7 +54,7 @@ func (in *FeatureMatcherTerm) DeepCopyInto(out *FeatureMatcherTerm) {
 		*out = new(MatchExpressionSet)
 		if **in != nil {
 			in, out := *in, *out
-			*out = make(map[string]*MatchExpression, len(*in))
+			*out = make(MatchExpressionSet, len(*in))
 			for key, val := range *in {
 				var outVal *MatchExpression
 				if val == nil {
