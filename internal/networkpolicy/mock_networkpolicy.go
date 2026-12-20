@@ -15,7 +15,7 @@ import (
 
 	v1 "github.com/openshift/cluster-nfd-operator/api/v1"
 	gomock "go.uber.org/mock/gomock"
-	networkingv1 "k8s.io/api/networking/v1"
+	v10 "k8s.io/api/networking/v1"
 )
 
 // MockNetworkPolicyAPI is a mock of NetworkPolicyAPI interface.
@@ -57,7 +57,7 @@ func (mr *MockNetworkPolicyAPIMockRecorder) DeleteNetworkPolicy(ctx, namespace, 
 }
 
 // SetGCNetworkPolicyAsDesired mocks base method.
-func (m *MockNetworkPolicyAPI) SetGCNetworkPolicyAsDesired(nfdInstance *v1.NodeFeatureDiscovery, np *networkingv1.NetworkPolicy) error {
+func (m *MockNetworkPolicyAPI) SetGCNetworkPolicyAsDesired(nfdInstance *v1.NodeFeatureDiscovery, np *v10.NetworkPolicy) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SetGCNetworkPolicyAsDesired", nfdInstance, np)
 	ret0, _ := ret[0].(error)
@@ -71,7 +71,7 @@ func (mr *MockNetworkPolicyAPIMockRecorder) SetGCNetworkPolicyAsDesired(nfdInsta
 }
 
 // SetMasterNetworkPolicyAsDesired mocks base method.
-func (m *MockNetworkPolicyAPI) SetMasterNetworkPolicyAsDesired(nfdInstance *v1.NodeFeatureDiscovery, np *networkingv1.NetworkPolicy) error {
+func (m *MockNetworkPolicyAPI) SetMasterNetworkPolicyAsDesired(nfdInstance *v1.NodeFeatureDiscovery, np *v10.NetworkPolicy) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SetMasterNetworkPolicyAsDesired", nfdInstance, np)
 	ret0, _ := ret[0].(error)
@@ -85,7 +85,7 @@ func (mr *MockNetworkPolicyAPIMockRecorder) SetMasterNetworkPolicyAsDesired(nfdI
 }
 
 // SetWorkerNetworkPolicyAsDesired mocks base method.
-func (m *MockNetworkPolicyAPI) SetWorkerNetworkPolicyAsDesired(nfdInstance *v1.NodeFeatureDiscovery, np *networkingv1.NetworkPolicy) error {
+func (m *MockNetworkPolicyAPI) SetWorkerNetworkPolicyAsDesired(nfdInstance *v1.NodeFeatureDiscovery, np *v10.NetworkPolicy) error {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "SetWorkerNetworkPolicyAsDesired", nfdInstance, np)
 	ret0, _ := ret[0].(error)
