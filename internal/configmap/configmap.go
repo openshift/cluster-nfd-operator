@@ -32,6 +32,7 @@ import (
 //go:generate mockgen -source=configmap.go -package=configmap -destination=mock_configmap.go ConfigMapAPI
 
 type ConfigMapAPI interface {
+	SetMasterConfigMapAsDesired(ctx context.Context, nfdInstance *nfdv1.NodeFeatureDiscovery, masterCM *corev1.ConfigMap) error
 	SetWorkerConfigMapAsDesired(ctx context.Context, nfdInstance *nfdv1.NodeFeatureDiscovery, workerCM *corev1.ConfigMap) error
 	DeleteConfigMap(ctx context.Context, namespace, name string) error
 }
@@ -46,6 +47,18 @@ func NewConfigMapAPI(client client.Client, scheme *runtime.Scheme) ConfigMapAPI 
 		client: client,
 		scheme: scheme,
 	}
+}
+
+func (c *configMap) SetMasterConfigMapAsDesired(ctx context.Context, nfdInstance *nfdv1.NodeFeatureDiscovery, cm *corev1.ConfigMap) error {
+	cm.Data = map[string]string{
+		"nfd-master-conf": fmt.Sprintf(`restrictions:
+  nodeFeatureNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: %s
+`, nfdInstance.Namespace),
+	}
+
+	return controllerutil.SetControllerReference(nfdInstance, cm, c.scheme)
 }
 
 func (c *configMap) SetWorkerConfigMapAsDesired(ctx context.Context, nfdInstance *nfdv1.NodeFeatureDiscovery, cm *corev1.ConfigMap) error {
