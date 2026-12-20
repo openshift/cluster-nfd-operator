@@ -36,6 +36,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
 	nfdopenshiftv1 "github.com/openshift/cluster-nfd-operator/api/v1"
+	"github.com/openshift/cluster-nfd-operator/internal/admissionpolicy"
 	"github.com/openshift/cluster-nfd-operator/internal/configmap"
 	"github.com/openshift/cluster-nfd-operator/internal/controllers"
 	"github.com/openshift/cluster-nfd-operator/internal/daemonset"
@@ -176,9 +177,15 @@ func main() {
 		os.Exit(1)
 	}
 
+	stopCh := ctrl.SetupSignalHandler()
+	if err = admissionpolicy.Setup(stopCh, mgr, watchNamespace); err != nil {
+		setupLogger.Error(err, "unable to set up NodeFeatureRule access policy")
+		os.Exit(1)
+	}
+
 	// Register signal handler for SIGINT and SIGTERM to terminate the manager
 	setupLogger.Info("starting manager")
-	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
+	if err := mgr.Start(stopCh); err != nil {
 		setupLogger.Error(err, "problem running manager")
 		os.Exit(1)
 	}

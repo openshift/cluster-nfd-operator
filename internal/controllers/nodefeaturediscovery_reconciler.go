@@ -107,6 +107,8 @@ func getOperandImage(nfdInstance *nfdv1.NodeFeatureDiscovery) string {
 	return nfdInstance.Spec.Operand.Image
 }
 
+// +kubebuilder:rbac:groups=admissionregistration.k8s.io,resources=validatingadmissionpolicies;validatingadmissionpolicybindings,resourceNames=nfd-nodefeaturerule-access,verbs=create;get;patch
+// +kubebuilder:rbac:groups=core,resources=namespaces,verbs=create;delete;get;list;patch;update;watch;manage-nfd-nodefeaturerules
 // +kubebuilder:rbac:groups=apps,resources=daemonsets,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=apps,resources=deployments,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=core,resources=configmaps,verbs=get;list;watch;create;update;patch;delete
