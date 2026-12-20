@@ -77,3 +77,14 @@ spec:
               port: 8082
             failureThreshold: 10
             initialDelaySeconds: 5
+          volumeMounts:
+          - name: nfd-master-config
+            mountPath: /etc/kubernetes/node-feature-discovery
+      volumes:
+      - name: nfd-master-config
+        configMap:
+          name: nfd-master
+          items:
+          - key: nfd-master-conf
+            path: nfd-master.conf
+

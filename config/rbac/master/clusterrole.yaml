@@ -14,6 +14,13 @@ rules:
   - update
   - list
 - apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - list
+  - watch
+- apiGroups:
   - nfd.openshift.io
   resources:
   - nodefeatures

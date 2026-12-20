@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nfd-master
+  namespace: test-namespace
+  ownerReferences:
+  - apiVersion:         "nfd.openshift.io/v1"
+    kind:               "NodeFeatureDiscovery"
+    name:               "nfd-master-server"
+    controller:         true
+    blockOwnerDeletion: true
+data:
+  nfd-master-conf: |
+    restrictions:
+      nodeFeatureNamespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: test-namespace
