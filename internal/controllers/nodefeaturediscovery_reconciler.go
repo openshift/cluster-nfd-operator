@@ -260,6 +260,11 @@ func (nfdh *nodeFeatureDiscoveryHelper) finalizeComponents(ctx context.Context, 
 		return fmt.Errorf("failed to delete master deployment: %w", err)
 	}
 
+	err = nfdh.configmapAPI.DeleteConfigMap(ctx, nfdInstance.Namespace, "nfd-master")
+	if err != nil {
+		return fmt.Errorf("failed to delete master config map: %w", err)
+	}
+
 	err = nfdh.deploymentAPI.DeleteDeployment(ctx, nfdInstance.Namespace, "nfd-gc")
 	if err != nil {
 		return fmt.Errorf("failed to delete nfd-gc deployment: %w", err)
@@ -329,6 +334,19 @@ func (nfdh *nodeFeatureDiscoveryHelper) handleSCCs(ctx context.Context, nfdInsta
 }
 
 func (nfdh *nodeFeatureDiscoveryHelper) handleMaster(ctx context.Context, nfdInstance *nfdv1.NodeFeatureDiscovery, operandImage string) error {
+	logger := ctrl.LoggerFrom(ctx)
+
+	masterCM := corev1.ConfigMap{
+		ObjectMeta: metav1.ObjectMeta{Name: "nfd-master", Namespace: nfdInstance.Namespace},
+	}
+	cmRes, err := controllerutil.CreateOrPatch(ctx, nfdh.client, &masterCM, func() error {
+		return nfdh.configmapAPI.SetMasterConfigMapAsDesired(ctx, nfdInstance, &masterCM)
+	})
+	if err != nil {
+		return fmt.Errorf("failed to reconcile master configmap %s/%s: %w", nfdInstance.Namespace, nfdInstance.Name, err)
+	}
+	logger.Info("reconciled master ConfigMap", "namespace", nfdInstance.Namespace, "name", nfdInstance.Name, "result", cmRes)
+
 	masterDep := appsv1.Deployment{
 		ObjectMeta: metav1.ObjectMeta{Name: "nfd-master", Namespace: nfdInstance.Namespace},
 	}
@@ -339,7 +357,7 @@ func (nfdh *nodeFeatureDiscoveryHelper) handleMaster(ctx context.Context, nfdIns
 	if err != nil {
 		return fmt.Errorf("failed to reconcile master deployment %s/%s: %w", nfdInstance.Namespace, nfdInstance.Name, err)
 	}
-	ctrl.LoggerFrom(ctx).Info("reconciled master deployment", "namespace", nfdInstance.Namespace, "name", nfdInstance.Name, "result", opRes)
+	logger.Info("reconciled master deployment", "namespace", nfdInstance.Namespace, "name", nfdInstance.Name, "result", opRes)
 	return nil
 }
 

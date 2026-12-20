@@ -184,6 +184,7 @@ var _ = Describe("handleMaster", func() {
 		ctrl           *gomock.Controller
 		clnt           *client.MockClient
 		mockDeployment *deployment.MockDeploymentAPI
+		mockCM         *configmap.MockConfigMapAPI
 		nfdh           nodeFeatureDiscoveryHelperAPI
 	)
 
@@ -191,15 +192,19 @@ var _ = Describe("handleMaster", func() {
 		ctrl = gomock.NewController(GinkgoT())
 		clnt = client.NewMockClient(ctrl)
 		mockDeployment = deployment.NewMockDeploymentAPI(ctrl)
+		mockCM = configmap.NewMockConfigMapAPI(ctrl)
 
-		nfdh = newNodeFeatureDiscoveryHelperAPI(clnt, mockDeployment, nil, nil, nil, nil, nil, nil, scheme, nil)
+		nfdh = newNodeFeatureDiscoveryHelperAPI(clnt, mockDeployment, nil, mockCM, nil, nil, nil, nil, scheme, nil)
 	})
 
 	ctx := context.Background()
+	nfdCR := nfdv1.NodeFeatureDiscovery{}
 
-	It("should create new nfd-master deployment if it does not exist", func() {
-		nfdCR := nfdv1.NodeFeatureDiscovery{}
+	It("both configmap and deployment are missing, they should both be created", func() {
 		gomock.InOrder(
+			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(apierrors.NewNotFound(schema.GroupResource{}, "whatever")),
+			mockCM.EXPECT().SetMasterConfigMapAsDesired(ctx, &nfdCR, gomock.Any()).Return(nil),
+			clnt.EXPECT().Create(ctx, gomock.Any()).Return(nil),
 			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(apierrors.NewNotFound(schema.GroupResource{}, "whatever")),
 			mockDeployment.EXPECT().SetMasterDeploymentAsDesired(&nfdCR, gomock.Any(), nfdCR.Spec.Operand.Image).Return(nil),
 			clnt.EXPECT().Create(ctx, gomock.Any()).Return(nil),
@@ -209,7 +214,7 @@ var _ = Describe("handleMaster", func() {
 		Expect(err).To(BeNil())
 	})
 
-	It("deployment exists, no need to create it, update is not executed", func() {
+	It("master config and deployment exist, no need to create them, update is not executed", func() {
 		nfdCR := nfdv1.NodeFeatureDiscovery{
 			ObjectMeta: metav1.ObjectMeta{
 				Name:      "nfd-cr",
@@ -219,7 +224,18 @@ var _ = Describe("handleMaster", func() {
 		existingDeployment := appsv1.Deployment{
 			ObjectMeta: metav1.ObjectMeta{Namespace: nfdCR.Namespace, Name: "nfd-master"},
 		}
+		existingCM := corev1.ConfigMap{
+			ObjectMeta: metav1.ObjectMeta{Namespace: nfdCR.Namespace, Name: "nfd-master"},
+		}
 		gomock.InOrder(
+			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).DoAndReturn(
+				func(_ interface{}, _ interface{}, cm *corev1.ConfigMap, _ ...ctrlclient.GetOption) error {
+					cm.SetName(existingCM.Name)
+					cm.SetNamespace(existingCM.Namespace)
+					return nil
+				},
+			),
+			mockCM.EXPECT().SetMasterConfigMapAsDesired(ctx, &nfdCR, &existingCM).Return(nil),
 			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).DoAndReturn(
 				func(_ interface{}, _ interface{}, dp *appsv1.Deployment, _ ...ctrlclient.GetOption) error {
 					dp.SetName(existingDeployment.Name)
@@ -234,9 +250,21 @@ var _ = Describe("handleMaster", func() {
 		Expect(err).To(BeNil())
 	})
 
-	It("error flow, failed to populate deployment object", func() {
-		nfdCR := nfdv1.NodeFeatureDiscovery{}
+	It("error flow, failed to populate configmap object", func() {
 		gomock.InOrder(
+			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(apierrors.NewNotFound(schema.GroupResource{}, "whatever")),
+			mockCM.EXPECT().SetMasterConfigMapAsDesired(ctx, &nfdCR, gomock.Any()).Return(fmt.Errorf("some error")),
+		)
+
+		err := nfdh.handleMaster(ctx, &nfdCR, nfdCR.Spec.Operand.Image)
+		Expect(err).To(HaveOccurred())
+	})
+
+	It("error flow, failed to populate deployment object", func() {
+		gomock.InOrder(
+			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(apierrors.NewNotFound(schema.GroupResource{}, "whatever")),
+			mockCM.EXPECT().SetMasterConfigMapAsDesired(ctx, &nfdCR, gomock.Any()).Return(nil),
+			clnt.EXPECT().Create(ctx, gomock.Any()).Return(nil),
 			clnt.EXPECT().Get(ctx, gomock.Any(), gomock.Any()).Return(apierrors.NewNotFound(schema.GroupResource{}, "whatever")),
 			mockDeployment.EXPECT().SetMasterDeploymentAsDesired(&nfdCR, gomock.Any(), nfdCR.Spec.Operand.Image).Return(fmt.Errorf("some error")),
 		)
@@ -700,6 +728,7 @@ var _ = Describe("finalizeComponents", func() {
 		deleteWorkerCMError,
 		deleteTopologyDSError,
 		deleteMasterDeploymentError,
+		deleteMasterCMError,
 		deleteGCDeploymentError,
 		deleteNetworkPolicyError,
 		deleteWorkerSCCError,
@@ -725,6 +754,11 @@ var _ = Describe("finalizeComponents", func() {
 			goto executeTestFunction
 		}
 		mockDeployment.EXPECT().DeleteDeployment(ctx, namespace, "nfd-master").Return(nil)
+		if deleteMasterCMError {
+			mockCM.EXPECT().DeleteConfigMap(ctx, namespace, "nfd-master").Return(fmt.Errorf("some error"))
+			goto executeTestFunction
+		}
+		mockCM.EXPECT().DeleteConfigMap(ctx, namespace, "nfd-master").Return(nil)
 		if deleteGCDeploymentError {
 			mockDeployment.EXPECT().DeleteDeployment(ctx, namespace, "nfd-gc").Return(fmt.Errorf("some error"))
 			goto executeTestFunction
@@ -753,22 +787,23 @@ var _ = Describe("finalizeComponents", func() {
 		err := nfdh.finalizeComponents(ctx, &nfdCR)
 
 		if deleteGCDeploymentError || deleteWorkerDSError || deleteWorkerCMError ||
-			deleteTopologyDSError || deleteMasterDeploymentError || deleteNetworkPolicyError ||
-			deleteWorkerSCCError || deleteTopologySCCError {
+			deleteTopologyDSError || deleteMasterDeploymentError || deleteMasterCMError ||
+			deleteNetworkPolicyError || deleteWorkerSCCError || deleteTopologySCCError {
 			Expect(err).To(HaveOccurred())
 		} else {
 			Expect(err).To(BeNil())
 		}
 	},
-		Entry("delete worker daemonset failed", true, false, false, false, false, false, false, false),
-		Entry("delete worker configmap failed", false, true, false, false, false, false, false, false),
-		Entry("delete topology daemonset failed", false, false, true, false, false, false, false, false),
-		Entry("delete master deployment failed", false, false, false, true, false, false, false, false),
-		Entry("delete gc deployment failed", false, false, false, false, true, false, false, false),
-		Entry("delete network policy failed", false, false, false, false, false, true, false, false),
-		Entry("delete worker scc  failed", false, false, false, false, false, false, true, false),
-		Entry("delete topology scc  failed", false, false, false, false, false, false, false, true),
-		Entry("finalization flow was succesful", false, false, false, false, false, false, false, false),
+		Entry("delete worker daemonset failed", true, false, false, false, false, false, false, false, false),
+		Entry("delete worker configmap failed", false, true, false, false, false, false, false, false, false),
+		Entry("delete topology daemonset failed", false, false, true, false, false, false, false, false, false),
+		Entry("delete master deployment failed", false, false, false, true, false, false, false, false, false),
+		Entry("delete master configmap failed", false, false, false, false, true, false, false, false, false),
+		Entry("delete gc deployment failed", false, false, false, false, false, true, false, false, false),
+		Entry("delete network policy failed", false, false, false, false, false, false, true, false, false),
+		Entry("delete worker scc  failed", false, false, false, false, false, false, false, true, false),
+		Entry("delete topology scc  failed", false, false, false, false, false, false, false, false, true),
+		Entry("finalization flow was succesful", false, false, false, false, false, false, false, false, false),
 	)
 })
 

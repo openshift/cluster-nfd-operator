@@ -96,4 +96,15 @@ spec:
             failureThreshold: 30
           ports:
           - containerPort: 8080
-            name: http 
+            name: http
+          volumeMounts:
+          - name: nfd-master-config
+            mountPath: /etc/kubernetes/node-feature-discovery
+      volumes:
+      - name: nfd-master-config
+        configMap:
+          name: nfd-master
+          items:
+          - key: nfd-master-conf
+            path: nfd-master.conf
+
