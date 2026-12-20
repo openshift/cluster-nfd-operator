@@ -1,9 +1,7 @@
-FROM golang:1.22-alpine3.20
+FROM registry.ci.openshift.org/ocp/builder:rhel-9-golang-1.22-openshift-4.18
 
 ENV GO111MODULE=on
 ENV GOFLAGS=""
-
-RUN ["apk", "add", "bash", "make", "docker", "curl", "shadow", "git"]
 
 RUN curl -L "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" -o /tmp/kubectl
 RUN install -o root -g root -m 0755 /tmp/kubectl /usr/local/bin/kubectl

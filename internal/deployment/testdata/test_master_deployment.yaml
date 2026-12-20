@@ -58,8 +58,7 @@ spec:
           imagePullPolicy: Always
           command:
             - "nfd-master"
-          args:
-            - "--port=12000"
+          args: []
           securityContext:
             runAsNonRoot: true
             seccompProfile:
