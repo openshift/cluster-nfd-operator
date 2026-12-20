@@ -181,8 +181,19 @@ site-serve:
 .SILENT: go_mod
 # Download controller-gen locally if necessary
 CONTROLLER_GEN = $(PROJECT_DIR)/bin/controller-gen
+# v0.20.1 keeps named map types in generated DeepCopy code. It needs Go 1.25.
+# /usr/bin/go on this builder is a shim that forces GOTOOLCHAIN=local, so call
+# the toolchain binary directly.
 controller-gen:
-	$(call go-install-tool,$(CONTROLLER_GEN),sigs.k8s.io/controller-tools/cmd/controller-gen@v0.16.1)
+	@[ -f $(CONTROLLER_GEN) ] || { \
+	set -e ;\
+	TMP_DIR=$$(mktemp -d) ;\
+	cd $$TMP_DIR ;\
+	echo "Downloading sigs.k8s.io/controller-tools/cmd/controller-gen@v0.20.1" ;\
+	GOTOOLCHAIN=go1.25.0 /usr/lib/golang/bin/go mod init tmp ;\
+	GOBIN=$(PROJECT_DIR)/bin GOTOOLCHAIN=go1.25.0 /usr/lib/golang/bin/go install sigs.k8s.io/controller-tools/cmd/controller-gen@v0.20.1 ;\
+	rm -rf $$TMP_DIR ;\
+	}
 
 .PHONY: mockgen
 mockgen: ## Install mockgen locally.

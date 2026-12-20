@@ -43,6 +43,8 @@ func NewNodeFeatureRuleReconciler(client client.Client, scheme *runtime.Scheme) 
 	}
 }
 
+// +kubebuilder:rbac:groups=admissionregistration.k8s.io,resources=validatingadmissionpolicies;validatingadmissionpolicybindings,resourceNames=nfd-nodefeaturerule-access,verbs=create;get;patch
+// +kubebuilder:rbac:groups=core,resources=namespaces,verbs=create;delete;get;list;patch;update;watch;manage-nfd-nodefeaturerules
 // +kubebuilder:rbac:groups=nfd.openshift.io,resources=nodefeaturerules,verbs=get;list;watch
 // +kubebuilder:rbac:groups=nfd.k8s-sigs.io,resources=nodefeaturerules,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=nfd.openshift.io,resources=nodefeaturerules/finalizers,verbs=update
