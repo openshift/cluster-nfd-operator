@@ -186,12 +186,12 @@ controller-gen:
 
 .PHONY: mockgen
 mockgen: ## Install mockgen locally.
-	$(GO_CMD) install go.uber.org/mock/mockgen@v0.5.0
+	$(GO_CMD) install go.uber.org/mock/mockgen@v0.6.0
 
 GOLANGCI_LINT = $(shell pwd)/bin/golangci-lint
 .PHONY: golangci-lint
 golangci-lint: ## Download golangci-lint locally if necessary.
-	@GOBIN=$(PROJECT_DIR)/bin  GO111MODULE=on $(GO_CMD) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.0.2
+	@GOBIN=$(PROJECT_DIR)/bin  GO111MODULE=on $(GO_CMD) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.1
 
 # Download kustomize locally if necessary
 KUSTOMIZE = $(PROJECT_DIR)/bin/kustomize
