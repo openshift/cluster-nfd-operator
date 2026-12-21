@@ -52,6 +52,8 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&InfrastructureList{},
 		&Ingress{},
 		&IngressList{},
+		&Node{},
+		&NodeList{},
 		&Network{},
 		&NetworkList{},
 		&OAuth{},
@@ -66,6 +68,18 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 		&SchedulerList{},
 		&ImageContentPolicy{},
 		&ImageContentPolicyList{},
+		&ImageDigestMirrorSet{},
+		&ImageDigestMirrorSetList{},
+		&ImageTagMirrorSet{},
+		&ImageTagMirrorSetList{},
+		&ImagePolicy{},
+		&ImagePolicyList{},
+		&ClusterImagePolicy{},
+		&ClusterImagePolicyList{},
+		&InsightsDataGather{},
+		&InsightsDataGatherList{},
+		&CRIOCredentialProviderConfig{},
+		&CRIOCredentialProviderConfigList{},
 	)
 	metav1.AddToGroupVersion(scheme, GroupVersion)
 	return nil
