@@ -48,6 +48,7 @@ spec:
         image: test-image
         imagePullPolicy: Always
         name: nfd-prune
+        terminationMessagePolicy: FallbackToLogsOnError
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:

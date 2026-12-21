@@ -69,9 +69,10 @@ func (d *daemonset) SetTopologyDaemonsetAsDesired(ctx context.Context, nfdInstan
 				ServiceAccountName: "nfd-topology-updater",
 				Containers: []corev1.Container{
 					{
-						Name:            "nfd-topology-updater",
-						Image:           operandImage,
-						ImagePullPolicy: getImagePullPolicy(nfdInstance),
+						Name:                     "nfd-topology-updater",
+						TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+						Image:                    operandImage,
+						ImagePullPolicy:          getImagePullPolicy(nfdInstance),
 						Command: []string{
 							"nfd-topology-updater",
 						},
@@ -276,14 +277,15 @@ func (d *daemonset) SetWorkerDaemonsetAsDesired(ctx context.Context, nfdInstance
 				HostNetwork:        true,
 				Containers: []corev1.Container{
 					{
-						Env:             getWorkerEnvs(nfdInstance),
-						Image:           operandImage,
-						Name:            "nfd-worker",
-						Command:         []string{"nfd-worker"},
-						Args:            []string{},
-						VolumeMounts:    *getWorkerVolumeMounts(),
-						ImagePullPolicy: getImagePullPolicy(nfdInstance),
-						SecurityContext: getWorkerSecurityContext(),
+						Env:                      getWorkerEnvs(nfdInstance),
+						Image:                    operandImage,
+						Name:                     "nfd-worker",
+						TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+						Command:                  []string{"nfd-worker"},
+						Args:                     []string{},
+						VolumeMounts:             *getWorkerVolumeMounts(),
+						ImagePullPolicy:          getImagePullPolicy(nfdInstance),
+						SecurityContext:          getWorkerSecurityContext(),
 						Resources: corev1.ResourceRequirements{
 							Requests: getRequests(),
 							Limits:   getLimits(),

@@ -81,9 +81,10 @@ func (j *job) CreatePruneJob(ctx context.Context, nfdInstance *nfdv1.NodeFeature
 					Tolerations:        getPodsTolerations(),
 					Containers: []corev1.Container{
 						{
-							Name:            "nfd-prune",
-							Image:           operandImage,
-							ImagePullPolicy: getImagePullPolicy(nfdInstance),
+							Name:                     "nfd-prune",
+							TerminationMessagePolicy: corev1.TerminationMessageFallbackToLogsOnError,
+							Image:                    operandImage,
+							ImagePullPolicy:          getImagePullPolicy(nfdInstance),
 							Command: []string{
 								"nfd-master",
 							},
