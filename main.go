@@ -39,6 +39,7 @@ import (
 	nfdopenshiftv1 "github.com/openshift/cluster-nfd-operator/api/v1"
 	nfdopenshiftiov1alpha1 "github.com/openshift/cluster-nfd-operator/api/v1alpha1"
 	nfdk8ssigsioalpha1 "github.com/openshift/cluster-nfd-operator/api/v1temp1"
+	"github.com/openshift/cluster-nfd-operator/internal/admissionpolicy"
 	"github.com/openshift/cluster-nfd-operator/internal/configmap"
 	new_controllers "github.com/openshift/cluster-nfd-operator/internal/controllers"
 	"github.com/openshift/cluster-nfd-operator/internal/daemonset"
@@ -170,6 +171,10 @@ func main() {
 		os.Exit(1)
 	}
 	stopCh := ctrl.SetupSignalHandler()
+	if err = admissionpolicy.Setup(stopCh, mgr, watchNamespace); err != nil {
+		setupLogger.Error(err, "unable to set up NodeFeatureRule access policy")
+		os.Exit(1)
+	}
 	conversionInitialization(args.conversionManagerProbeAddr, setupLogger, stopCh)
 	// +kubebuilder:scaffold:builder
 
